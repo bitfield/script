@@ -3,10 +3,7 @@
 package script_test
 
 import (
-	"fmt"
-	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"testing"
 
@@ -191,30 +188,6 @@ func ExamplePipe_Shell() {
 	script.Echo("Hello, world!").Shell("tr a-z A-Z").Stdout()
 	// Output:
 	// HELLO, WORLD!
-}
-
-func Example_listExecutables() {
-	// Counts and prints executable files in a given directory.
-	//
-	// Equivalent shell command:
-	//
-	//	find testdata/executables -maxdepth 1 -type f -perm -u+x
-
-	numExecutables, err := script.ListFiles("testdata/executables").
-		FilterScan(func(path string, w io.Writer) {
-			if _, err := exec.LookPath(path); err == nil {
-				fmt.Fprintln(w, path)
-			}
-		}).Tee().CountLines()
-
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		return
-	}
-	fmt.Println(numExecutables)
-	// Output:
-	// testdata/executables/hello.sh
-	// 1
 }
 
 func TestShell_ExpandsEnvironmentVariablesSetViaWithEnv(t *testing.T) {

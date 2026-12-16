@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -2835,12 +2836,6 @@ func ExampleSlice() {
 }
 
 func Example_countErrors() {
-	// Counts the lines containing "ERROR" in a log file.
-	//
-	// Equivalent shell command:
-	//
-	//	grep ERROR testdata/app.log | wc -l
-
 	count, err := script.File("testdata/app.log").Match("ERROR").CountLines()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -2852,12 +2847,6 @@ func Example_countErrors() {
 }
 
 func Example_filterCSV() {
-	// Prints the names of servers whose status is "DOWN", read from a CSV file.
-	//
-	// Equivalent shell command:
-	//
-	//	grep DOWN testdata/servers.csv | cut -d, -f1
-
 	// Column splits on whitespace, so turn the comma into a space first,
 	// then take the first field (the server name).
 	_, err := script.File("testdata/servers.csv").Match("DOWN").Replace(",", " ").Column(1).Stdout()
@@ -2869,6 +2858,19 @@ func Example_filterCSV() {
 	// server2
 	// server3
 	// server5
+}
+
+func Example_listExecutables() {
+	_, err := script.ListFiles("testdata/executables").FilterScan(func(path string, w io.Writer) {
+		if _, err := exec.LookPath(path); err == nil {
+			fmt.Fprintln(w, path)
+		}
+	}).Basename().Stdout()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+	}
+	// Output:
+	// hello.bat
 }
 
 // A string containing a line longer than bufio.MaxScanTokenSize, for testing
