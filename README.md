@@ -45,6 +45,8 @@ For something a bit more challenging, let's try counting the number of lines in 
 numErrors, err := script.File("test.txt").Match("Error").CountLines()
 ```
 
+(Listing [`countErrors`](https://pkg.go.dev/github.com/bitfield/script#example-package-CountErrors). You can find this and other runnable examples on [pkg.go.dev](https://pkg.go.dev/github.com/bitfield/script#pkg-examples).)
+
 But what if, instead of reading a specific file, we want to simply pipe input into this program, and have it output only matching lines (like `grep`)?
 
 ```go
