@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -2832,6 +2833,44 @@ func ExampleSlice() {
 	// 1
 	// 2
 	// 3
+}
+
+func Example_countErrors() {
+	count, err := script.File("testdata/app.log").Match("ERROR").CountLines()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return
+	}
+	fmt.Printf("Number of ERROR lines: %d\n", count)
+	// Output:
+	// Number of ERROR lines: 2
+}
+
+func Example_filterCSV() {
+	// Column splits on whitespace, so turn the comma into a space first,
+	// then take the first field (the server name).
+	_, err := script.File("testdata/servers.csv").Match("DOWN").Replace(",", " ").Column(1).Stdout()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return
+	}
+	// Output:
+	// server2
+	// server3
+	// server5
+}
+
+func Example_listExecutables() {
+	_, err := script.ListFiles("testdata/executables").FilterScan(func(path string, w io.Writer) {
+		if _, err := exec.LookPath(path); err == nil {
+			fmt.Fprintln(w, path)
+		}
+	}).Basename().Stdout()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+	}
+	// Output:
+	// hello.bat
 }
 
 // A string containing a line longer than bufio.MaxScanTokenSize, for testing
