@@ -2723,6 +2723,29 @@ func ExamplePipe_SHA256Sum() {
 	// b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9
 }
 
+func ExamplePipe_Tee() {
+	var captured bytes.Buffer
+	script.Echo("hello\n").Tee(&captured).Stdout()
+	fmt.Printf("captured: %q\n", captured.String())
+	// Output:
+	// hello
+	// captured: "hello\n"
+}
+
+func ExamplePipe_WithReader() {
+	script.NewPipe().WithReader(strings.NewReader("hello\n")).Stdout()
+	// Output:
+	// hello
+}
+
+func ExamplePipe_WithStdout() {
+	var output bytes.Buffer
+	script.Echo("hello\n").WithStdout(&output).Stdout()
+	fmt.Printf("captured: %q\n", output.String())
+	// Output:
+	// captured: "hello\n"
+}
+
 func ExamplePipe_SHA256Sums() {
 	script.Echo("testdata/test.txt").SHA256Sums().Stdout()
 	// Output:
