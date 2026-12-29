@@ -2900,3 +2900,30 @@ func Example_listExecutables() {
 // methods that buffer input. We want to make sure they don't throw
 // "bufio.Scanner: token too long" errors.
 var longLine = strings.Repeat("super long line ", 4096) + "\nlast line\n"
+
+func TestHashSums_ResetsHasherBetweenFiles(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	first := filepath.Join(dir, "first.txt")
+	second := filepath.Join(dir, "second.txt")
+	if err := os.WriteFile(first, []byte("hello\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(second, []byte("world\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	got, err := script.Slice([]string{first, second, first}).HashSums(sha256.New()).String()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// sha256("hello\n") and sha256("world\n"); the repeated first file
+	// must produce the same hash again, not a cumulative one.
+	// sha256("hello\n"), sha256("world\n"), then hello again: the
+	// repeated file must not produce a cumulative hash.
+	want := "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03\n" +
+		"e258d248fda94c63753607f7c4494ee0fcbe92f1a76bfdac795c9d84101eb317\n" +
+		"5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03\n"
+	if got != want {
+		t.Errorf("want %q, got %q", want, got)
+	}
+}

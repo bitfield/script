@@ -801,6 +801,7 @@ func (p *Pipe) HashSums(hasher hash.Hash) *Pipe {
 			return // skip unopenable files
 		}
 		defer f.Close()
+		hasher.Reset()
 		_, err = io.Copy(hasher, f)
 		if err != nil {
 			return // skip unreadable files
