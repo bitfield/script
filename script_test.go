@@ -2605,6 +2605,21 @@ func ExamplePipe_Get() {
 	// You said: hello
 }
 
+func ExamplePipe_WithHTTPClient() {
+	ts := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintln(w, "hello")
+	}))
+	defer ts.Close()
+	output, err := script.NewPipe().WithHTTPClient(ts.Client()).Get(ts.URL).String()
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Print(output)
+	// Output:
+	// hello
+}
+
 func ExamplePipe_Hash() {
 	sum, err := script.Echo("hello world").Hash(sha512.New())
 	if err != nil {
@@ -2841,6 +2856,13 @@ func ExamplePipe_WithStderr() {
 	fmt.Println(strings.Contains(buf.String(), "Usage"))
 	// Output:
 	// true
+}
+
+func ExamplePipe_WithError() {
+	_, err := script.NewPipe().WithError(errors.New("could not read input")).String()
+	fmt.Println(err)
+	// Output:
+	// could not read input
 }
 
 func ExampleShell() {
