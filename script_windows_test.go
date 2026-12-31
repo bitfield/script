@@ -92,6 +92,11 @@ func ExamplePipe_Dirname() {
 	// C:\
 }
 
+func ExamplePipe_WithEnv() {
+	script.NewPipe().WithEnv([]string{"GREETING=hello world"}).Shell("echo %GREETING%").Stdout()
+	// Output: hello world
+}
+
 func TestShell_ExpandsEnvironmentVariablesSetViaWithEnvOnWindows(t *testing.T) {
 	t.Parallel()
 	env := []string{"ENV1=test1"}
