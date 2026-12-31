@@ -2612,7 +2612,8 @@ func ExamplePipe_WithHTTPClient() {
 	defer ts.Close()
 	output, err := script.NewPipe().WithHTTPClient(ts.Client()).Get(ts.URL).String()
 	if err != nil {
-		log.Fatal(err)
+		fmt.Println(err)
+		return
 	}
 	fmt.Print(output)
 	// Output:
