@@ -2,6 +2,7 @@ package script
 
 import (
 	"bufio"
+	"bytes"
 	"container/ring"
 	"context"
 	"crypto/sha256"
@@ -1217,6 +1218,13 @@ func (c *onceCloser) Close() error {
 
 // NewReadAutoCloser returns a [ReadAutoCloser] wrapping the reader r.
 func NewReadAutoCloser(r io.Reader) ReadAutoCloser {
+	// Go 1.27 added Close to *bytes.Reader and *strings.Reader. Both panic
+	// with "unimplemented", so they are not closers even though they now
+	// satisfy io.Closer. Treating them as such makes Read panic at EOF.
+	switch r.(type) {
+	case *bytes.Reader, *strings.Reader:
+		return ReadAutoCloser{io.NopCloser(r)}
+	}
 	if _, ok := r.(io.Closer); !ok {
 		return ReadAutoCloser{io.NopCloser(r)}
 	}
