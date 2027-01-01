@@ -1511,6 +1511,28 @@ func TestReadAutoCloser_OnlyClosesSourceOnce(t *testing.T) {
 	acr.Close()
 }
 
+// Go 1.27 added a Close method to *bytes.Reader and *strings.Reader that
+// panics. Reading one of them to EOF must not call it.
+func TestReadAutoCloser_DoesNotCloseInMemoryReaders(t *testing.T) {
+	t.Parallel()
+	want := []byte("hello")
+	for name, input := range map[string]io.Reader{
+		"bytes":   bytes.NewReader(want),
+		"strings": strings.NewReader(string(want)),
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			got, err := io.ReadAll(script.NewReadAutoCloser(input))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !cmp.Equal(want, got) {
+				t.Fatal(cmp.Diff(want, got))
+			}
+		})
+	}
+}
+
 func TestSliceProducesElementsOfSpecifiedSliceOnePerLine(t *testing.T) {
 	t.Parallel()
 	want := "1\n2\n3\n"
